@@ -93,12 +93,6 @@ Metrics are computed on the unseen test period, one day ahead. Price metrics use
 | LSTM | 100.248 | 60.810 | 0.837 | 51.451 |
 | SimpleRNN | 101.935 | 62.007 | 0.850 | 49.499 |
 
-![Loss curves](<img width="1077" height="354" alt="image" src="https://github.com/user-attachments/assets/b02ed5df-e016-4636-b232-dc67f1aa0ca1" />
-)
-
-![Actual vs predicted close](<img width="957" height="639" alt="image" src="https://github.com/user-attachments/assets/dda484d0-469d-4240-a7c7-3e50278c919f" />
-)
-
 ### Analysis
 
 - **Training behaviour:** the LSTM reached its best validation loss at epoch 9 and early stopping ended training at epoch 17. The SimpleRNN reached its best at epoch 12 and stopped at epoch 20. The learning rate was reduced several times for both models, but the validation loss did not improve.
