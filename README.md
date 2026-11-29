@@ -1,6 +1,6 @@
 # Stock Market Price Prediction using RNN and LSTM
 
-**Notebook:** [Open in Google Colab](ADD_YOUR_COLAB_LINK_HERE)
+**Notebook:** [Open in Google Colab](https://colab.research.google.com/drive/1MslNce_g9SlBTLJydoBzy859CJlLr9AU?hl=id)
 
 ## 1. Introduction
 
@@ -90,29 +90,33 @@ Metrics are computed on the unseen test period, one day ahead. Price metrics use
 | Method | RMSE | MAE | MAPE % | Direction accuracy % |
 |---|---|---|---|---|
 | Naive (yesterday's close) | 99.935 | 60.475 | 0.832 | 56.464 (always predict up) |
-| SimpleRNN | TODO | TODO | TODO | TODO |
-| LSTM | TODO | TODO | TODO | TODO |
+| LSTM | 100.248 | 60.810 | 0.837 | 51.451 |
+| SimpleRNN | 101.935 | 62.007 | 0.850 | 49.499 |
 
-> Replace `TODO` with the table printed by the "Evaluate" cell in the notebook. Add the two figures below to an `images/` folder.
+![Loss curves](<img width="1077" height="354" alt="image" src="https://github.com/user-attachments/assets/b02ed5df-e016-4636-b232-dc67f1aa0ca1" />
+)
 
-![Loss curves](images/loss_curves.png)
-
-![Actual vs predicted close](images/predictions.png)
+![Actual vs predicted close](<img width="957" height="639" alt="image" src="https://github.com/user-attachments/assets/dda484d0-469d-4240-a7c7-3e50278c919f" />
+)
 
 ### Analysis
 
-> Rewrite these points using your own numbers. Delete the ones that do not match your results.
-
-- **LSTM vs SimpleRNN:** state which model has the lower test RMSE and whether the difference is large or small. Mention how many epochs each trained for and whether the validation loss started to rise (overfitting).
-- **Compared with the naive baseline:** state whether the LSTM beat the baseline RMSE. If the values are almost the same, the model mostly learned that tomorrow is close to today.
-- **Direction accuracy:** markets rose in the test period, so always predicting up already scores 56.5%. State whether the models beat that value.
+- **Training behaviour:** the LSTM reached its best validation loss at epoch 9 and early stopping ended training at epoch 17. The SimpleRNN reached its best at epoch 12 and stopped at epoch 20. The learning rate was reduced several times for both models, but the validation loss did not improve.
+- **Both networks learned very little.** Losses are on the standardised target, so a constant guess of the average training return scores 1.000 on the training data. The final training loss is about 0.96 to 0.97, which is only slightly better than this. On the validation data, the constant guess scores 1.605, while the best validation loss was 1.613 for the LSTM and 1.642 for the SimpleRNN. Neither model was better than the constant guess.
+- **The gap between training and validation loss is not mainly overfitting.** The validation period (2006 to 2013) includes the 2008 financial crisis, so its returns are about 1.6 times more variable than in the training period. Even the constant guess scores 1.605 there. The test period is calmer (constant guess 1.108).
+- **Neither model beat the naive baseline.** The naive forecast has the lowest error on all three price metrics (RMSE 99.935). The LSTM is very slightly worse (RMSE 100.248, 0.3% higher) and the SimpleRNN is worse (101.935, 2.0% higher).
+- **LSTM vs SimpleRNN:** the LSTM is better on every metric, with an RMSE 1.7% lower (100.248 against 101.935). The difference is small. The LSTM also took about twice as long per epoch (about 9 to 12 seconds against 4 to 6 seconds in one Colab run; absolute times vary between runs). Its gates did not give a clear benefit here, which is plausible because the model effectively predicts near-zero returns.
+- **The LSTM predicts almost no movement.** In the prediction plot, the predicted daily returns stay close to zero while actual returns move by 2% to 5%. As a result, the LSTM price line is almost the same as the naive "tomorrow = today" line. Both look very close to the actual price because the index moves only about 1% per day, so the price plot alone is not evidence of skill.
+- **Direction accuracy is no better than chance.** The LSTM scored 51.5% and the SimpleRNN 49.5%. Both are below the 56.5% from always predicting "up", which works because the market rose in the test period. With 1,895 test days, one standard error is about 1.1 percentage points, so neither value is clearly different from 50%.
+- **Why it is hard:** daily returns are mostly noise (efficient-market hypothesis), so a model that only uses past prices has little signal to learn. This result is expected and is not a coding error.
+- **Next-day forecast:** the LSTM predicts a return of +0.020% for the day after 2021-05-28, giving a close of 13,751.51 against the last close of 13,748.74. This is essentially "no change" and should not be used for trading.
 
 ### Limitations
 
 - Only one index (IXIC), one data split and one random seed were used.
 - Only 2 features were used. Volume, news and other markets were not included.
 - Only one-day-ahead prediction was tested.
-- Daily returns are mostly noise, so little predictable signal is expected.
+- The validation period is much more volatile than the training and test periods, which makes validation loss hard to compare with training loss.
 - This is a coursework prototype and not financial advice.
 
 ### Future work
@@ -120,8 +124,8 @@ Metrics are computed on the unseen test period, one day ahead. Price metrics use
 - Test several data splits with walk-forward validation.
 - Add features such as moving averages, RSI and other indices.
 - Try GRU or bidirectional layers and different window lengths.
+- Compare against a constant "average return" baseline in the evaluation table.
 - Predict several days ahead.
-
 ## 5. Coding
 
 The full code and outputs are in the notebook. It uses Python, TensorFlow/Keras, NumPy, pandas, Matplotlib and scikit-learn.
